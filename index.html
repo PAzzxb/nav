@@ -29,6 +29,7 @@
             --title-g: linear-gradient(90deg, #a78bfa, #e879f9, #38bdf8);
             --star-c: #fff;
             --star-max: 1;
+            --snow-c: #fff;
         }
         html.day {
             --bg1: #e0f2fe;
@@ -41,6 +42,7 @@
             --title-g: linear-gradient(90deg, #7c3aed, #db2777, #0284c7);
             --star-c: #7c3aed;
             --star-max: .35;
+            --snow-c: #6366f1;
         }
 
         * {
@@ -144,8 +146,8 @@
         .snowflake {
             position: absolute;
             top: -2.5rem;
-            color: #fff;
-            -webkit-text-fill-color: #fff;
+            color: var(--snow-c);
+            -webkit-text-fill-color: var(--snow-c);
             user-select: none;
             will-change: transform, opacity;
             animation: snowFall 10s linear infinite;
@@ -1945,10 +1947,41 @@
         });
     }
     
+    // ===== 每日轮换头像 + 名字（按日期自动切换） =====
+    var DAILY_BRAND = [
+        { icon: '🛸', name: '溜溜导航' },
+        { icon: '🚀', name: '溜溜空间站' },
+        { icon: '🛰️', name: '溜溜卫星站' },
+        { icon: '🔮', name: '溜溜研究所' },
+        { icon: '🌟', name: '溜溜星球' },
+        { icon: '🎧', name: '溜溜电台' },
+        { icon: '🐱', name: '溜溜猫窝' },
+        { icon: '🦊', name: '溜溜狐狸洞' },
+        { icon: '🐼', name: '溜溜竹林' },
+        { icon: '🌸', name: '溜溜花园' },
+        { icon: '⚡', name: '溜溜发电站' },
+        { icon: '🎮', name: '溜溜游戏厅' },
+        { icon: '☕', name: '溜溜咖啡馆' },
+        { icon: '🌙', name: '溜溜观测站' }
+    ];
+    function applyDailyBrand() {
+        var now = new Date();
+        var start = new Date(now.getFullYear(), 0, 0);
+        var dayOfYear = Math.floor((now - start) / 86400000);
+        var pick = DAILY_BRAND[dayOfYear % DAILY_BRAND.length];
+        var iconEl = document.querySelector('.brand-ufo');
+        if (iconEl) iconEl.textContent = pick.icon;
+        var brandEl = document.querySelector('.brand-name');
+        if (brandEl) brandEl.textContent = pick.name;
+        document.title = pick.name;
+        var fav = document.querySelector('link[rel="icon"]');
+        if (fav) fav.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + pick.icon + "</text></svg>";
+    }
+    applyDailyBrand();
+
     // 更新站点配置（品牌名、版权）
     function updateConfig() {
-        var brandEl = document.querySelector('.brand-name');
-        if (brandEl && CONFIG.brand) brandEl.textContent = CONFIG.brand;
+        applyDailyBrand();
         
         var copyrightEl = document.querySelector('.copyright');
         if (copyrightEl && CONFIG.copyright) copyrightEl.textContent = CONFIG.copyright;
