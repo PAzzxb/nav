@@ -1272,7 +1272,7 @@
         </div>
         <input id="mpAddName" type="text" placeholder="歌名（可选，不填自动取文件名）" autocomplete="off" />
         <div style="font-size:.58rem;color:var(--muted-fg);opacity:.75;line-height:1.5;">
-            曲目来自 Wikimedia Commons，CC BY 授权 · 每次打开随机播放，可在列表点歌
+            曲目为 CC BY 授权音乐 · 每天自动轮换一首，也可在列表点歌
         </div>
     </div>
 </div>
@@ -1660,7 +1660,16 @@
         { name: 'DJ 串烧一', sub: 'DJ · 超嗨节奏', url: 'music/dj_mix_1.mp3' },
         { name: 'DJ 串烧二', sub: 'DJ · 劲爆舞曲', url: 'music/dj_mix_2.mp3' },
         { name: 'Snow Storm', sub: 'Antti Luode · Ambient Snow', url: 'music/snowstorm.mp3' },
-        { name: 'SnowFall', sub: 'Wikimedia Commons · Ogg', url: 'music/snowfall.ogg' }
+        { name: 'SnowFall', sub: 'Wikimedia Commons · Ogg', url: 'music/snowfall.ogg' },
+        { name: 'Carefree', sub: 'Kevin MacLeod · Ukulele', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3' },
+        { name: 'Sneaky Snitch', sub: 'Kevin MacLeod · Jazz', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3' },
+        { name: 'Monkeys Spinning Monkeys', sub: 'Kevin MacLeod · Comedy', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3' },
+        { name: 'Fluffing a Duck', sub: 'Kevin MacLeod · Comedy', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3' },
+        { name: 'Wallpaper', sub: 'Kevin MacLeod · Electronic', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3' },
+        { name: 'Investigations', sub: 'Kevin MacLeod · Noir Jazz', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3' },
+        { name: 'Meditation Impromptu', sub: 'Kevin MacLeod · Piano', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3' },
+        { name: 'Local Forecast', sub: 'Kevin MacLeod · Elevator Jazz', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast%20-%20Elevator.mp3' },
+        { name: 'Lo-fi', sub: 'PetroVenus · Lofi', url: 'https://upload.wikimedia.org/wikipedia/commons/6/69/Lo-fi_by_PetroVenus.mp3' }
     ];
     var MODES = [
         { k: 'all', icon: '🔁', tip: '列表循环' },
@@ -1880,8 +1889,10 @@
     /* 初始化：恢复上次曲目并尝试自动播放（被拦截则等首次交互） */
     (function() {
         var list = allTracks();
-        /* 每次刷新随机一首（用户自添加的曲目也参与） */
-        trackIdx = list.length ? Math.floor(Math.random() * list.length) : 0;
+        /* 每天自动轮换一首（与品牌头像/名字同一套日期算法；用户自添加的曲目也参与） */
+        var _now = new Date();
+        var _dayOfYear = Math.floor((_now - new Date(_now.getFullYear(), 0, 0)) / 86400000);
+        trackIdx = list.length ? (_dayOfYear % list.length) : 0;
         renderMode();
         renderList();
         if (list.length) {
