@@ -6,6 +6,17 @@
 <title>溜溜 · 代理工具</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>" />
 <script>
+  // GitHub Pages 地址统一跳到自有域名 liuvid.loc.cc
+  (function () {
+    try {
+      if (/\.github\.io$/.test(location.hostname)) {
+        var path = location.pathname.replace(/^\/nav/, '') || '/';
+        location.replace('https://liuvid.loc.cc' + path + location.search + location.hash);
+      }
+    } catch (e) {}
+  })();
+</script>
+<script>
   (function () {
     try {
       var t = localStorage.getItem('theme') || 'dark';
