@@ -206,7 +206,7 @@
             margin-bottom: 0.75rem;
             flex-wrap: wrap;
         }
-        /* ===== 品牌徽标：轨道 + 飞碟（纯 CSS，无图片） ===== */
+        /* ===== 品牌徽标：轨道 + 随机猫头像（加载失败回退当日 emoji） ===== */
         .brand-badge {
             position: relative;
             width: 2.3rem;
@@ -217,12 +217,24 @@
             position: absolute;
             inset: 3px;
             border-radius: 50%;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
             background: linear-gradient(160deg, #1e2540, #141a2e);
             box-shadow: inset 0 0 8px rgba(167, 139, 250, .35), 0 0 12px rgba(167, 139, 250, .25);
         }
+        .brand-cat {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity .35s ease;
+        }
+        .brand-cat.loaded { opacity: 1; }
         .brand-ufo {
             font-size: 1rem;
             line-height: 1;
@@ -262,7 +274,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: .1rem;
+            justify-content: center;
             min-width: 0;
         }
         .brand-name {
@@ -272,14 +284,6 @@
             color: var(--fg);
             text-shadow: 0 0 14px rgba(167, 139, 250, .45);
             white-space: nowrap;
-        }
-        .brand-sub {
-            font-size: .55rem;
-            font-weight: 700;
-            letter-spacing: .3em;
-            text-transform: uppercase;
-            color: var(--muted-fg);
-            opacity: .85;
         }
         .social {
             display: flex;
@@ -1138,12 +1142,11 @@
         <header class="site-header">
             <div class="brand-badge" aria-hidden="true">
                 <span class="brand-ring"></span>
-                <span class="brand-core"><span class="brand-ufo">🛸</span></span>
+                <span class="brand-core"><span class="brand-ufo">🧭</span><img class="brand-cat" alt="" referrerpolicy="no-referrer"></span>
                 <i class="brand-sat"></i>
             </div>
             <div class="brand-id">
-                <span class="brand-name">溜溜导航</span>
-                <span class="brand-sub">LIULIU · NAV</span>
+                <span class="brand-name">溜溜工具站</span>
             </div>
             <nav class="social">
                 <a href="https://t.me/My_Zygx" target="_blank" rel="noopener" title="Telegram @My_Zygx" aria-label="Telegram @My_Zygx">
@@ -1996,22 +1999,11 @@
         });
     }
     
-    // ===== 每日轮换头像 + 名字（按日期自动切换） =====
+    // ===== 每日轮换名字（影视 / 部署 / 代理工具定位）+ 随机猫头像 =====
     var DAILY_BRAND = [
-        { icon: '🛸', name: '溜溜导航' },
-        { icon: '🚀', name: '溜溜空间站' },
-        { icon: '🛰️', name: '溜溜卫星站' },
-        { icon: '🔮', name: '溜溜研究所' },
-        { icon: '🌟', name: '溜溜星球' },
-        { icon: '🎧', name: '溜溜电台' },
-        { icon: '🐱', name: '溜溜猫窝' },
-        { icon: '🦊', name: '溜溜狐狸洞' },
-        { icon: '🐼', name: '溜溜竹林' },
-        { icon: '🌸', name: '溜溜花园' },
-        { icon: '⚡', name: '溜溜发电站' },
-        { icon: '🎮', name: '溜溜游戏厅' },
-        { icon: '☕', name: '溜溜咖啡馆' },
-        { icon: '🌙', name: '溜溜观测站' }
+        { icon: '🧰', name: '溜溜工具站' },
+        { icon: '🚀', name: '溜溜代理站' },
+        { icon: '🎬', name: '溜溜影视工具' }
     ];
     function applyDailyBrand() {
         var now = new Date();
@@ -2025,6 +2017,24 @@
         document.title = pick.name;
         var fav = document.querySelector('link[rel="icon"]');
         if (fav) fav.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + pick.icon + "</text></svg>";
+        // 随机猫头像：每次刷新换一张，盖在当日 emoji 上，加载成功才淡入；
+        // 主源失败换备选源，都失败则移除图片露出 emoji 回退，不出现破图。
+        var catEl = document.querySelector('.brand-cat');
+        if (catEl && !catEl.dataset.loading) {
+            catEl.dataset.loading = '1';
+            var size = 192 + Math.floor(Math.random() * 17);
+            var stage = 0;
+            catEl.onload = function () { catEl.classList.add('loaded'); };
+            catEl.onerror = function () {
+                if (stage === 0) {
+                    stage = 1;
+                    catEl.src = 'https://placecats.com/' + size + '/' + size + '?r=' + Date.now();
+                } else {
+                    catEl.remove();
+                }
+            };
+            catEl.src = 'https://cataas.com/cat?width=' + size + '&height=' + size;
+        }
     }
     applyDailyBrand();
 
