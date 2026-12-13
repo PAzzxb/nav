@@ -1236,9 +1236,9 @@
 <div class="overlay" id="vaultOverlay" hidden>
     <div class="vault-box">
         <div class="vault-head">
-            <span class="vault-lock">🔒</span>
+            <span class="vault-lock" id="vaultLockIcon">🔒</span>
             <div>
-                <h3 class="vault-title">私密聚合</h3>
+                <h3 class="vault-title" id="vaultTitle">私密聚合</h3>
                 <p class="vault-sub">输入密码解锁并复制卡片地址</p>
             </div>
             <button class="vault-x" id="vaultClose" title="关闭">✕</button>
@@ -1313,6 +1313,8 @@
         // ===== 私密（加密） =====
         { name: '私密聚合', desc: '需密码解锁 · 6 个自建聚合站', icon: '🔒', cat: '私密', url: '#vault',
             g: ['#334155', '#475569', '#64748b'], glow: '100,116,139', feat: true, vault: true },
+        { name: '自用机场', desc: '需密码解锁 · 公益源整合', icon: '✈️', cat: '私密', url: '#vault-airport',
+            g: ['#0284c7', '#0ea5e9', '#38bdf8'], glow: '14,165,233', feat: true, vault: 'airport' },
 
         // ===== 精品短剧 =====
         { name: '精品短剧', desc: '海量短剧在线免费观看', icon: '🎭', cat: '影视直播', url: 'https://m.xgshort.com/drama',
@@ -1427,7 +1429,7 @@
             a.title = site.name + ' — ' + site.desc;
             if (site.vault) {
                 a.target = '_self';
-                a.onclick = function(e) { e.preventDefault(); openVault(); };
+                a.onclick = function(e) { e.preventDefault(); openVault(site.vault); };
             }
 
             var g = site.rand ? [randomHex(), randomHex(), randomHex()] : site.g;
@@ -1482,6 +1484,9 @@
 
     /* ===== 私密卡片解锁（AES-GCM + PBKDF2） ===== */
     var VAULT_BLOB = {"salt":"k/QssRX1/Pt31Q0nMX/VqQ==","iv":"OEsREGvWnkplGXRc","ct":"ZGF7i7DMdYeHQOVjV3g3YlbL+f3rKc9q2jJwTSnKVI3fEB7wHSf1aNf+2EhUCDwh/HilMeuLcv+W+RjMJvOHzLZK++RD0BGPqoREtX61IkkClMmhBPRig0zIY9hh0X67rRYI5J48/XfULOPBUSCqSyqOI/7reJsNRSSJBa0necj45ZDRdfweKaNEZoImHOB4ARLg9qE0eo1PjhYIbEDy/AeS8Acg2/blI7S2lx0sF3eX7+5Fl/wXZwCKCjaC1DaOs67rQttT06rSr31S2coV950emvzeHL5mrvTO/O/Hmcig4S/Bcr8caOVvbZzdrTDv7/eaXlF9L+GS1MXvzVLNueuXHxV/Xl5/G7miAr0hXWnLklTARDVM1zRVcqfPmrgxwZ5fT3HSKHfUktCRKYTulBtJE+AsoalNddq4A/L93BK2oiGMkmRahjY4CgEohqWYdEpPHOjL6KIONmchdQjca7cijn+4IIg1FbIex236CuktosQ4gdqxUiIuomnFKao0ZL1MbKem7zZmegtUK28nS5i1wMQe2YQzWM4IRrP7A9GZR3gzFpS5F21+pZZOYU1STK7PEnRY0aSHGiBhB2QcV+uU0adjaD2J1pEP6sVI28xxLBoyU+a5slr3w86y2U1hERQn5Sy8JrFtgW8O4RBQHlYKO0hLp+T+A9U959km3nWZaWFBKk+Litw8esgJoiiZ9kpM7wlFAkBsG7jQJnrCwQEq8fhrDPhZXol3XWkUEFKUTvqI2x+2ypz7fqLsn8PoVcw3zQsB7G83+07kSlgA57fNuhycK246PMwORNFi7EyKjFE4pOQSPIVJxbxcIQlPeN7Gu8MWiaSKhTzDI+4avJf0TJJplCvkvOyrJbf0EUs21H1s4R8gsKI84AoYaByfv5Ie1vwBABfoIWOY+WfDTfBd+7N9Ax2nnRdV3T/WKJ+ekbvCBLdwgwZJ6WW+9TYVbD9B/xBcKjxuSuiUaAcip/K1Yd3VmJ38RK7Qg7SQVTDcmbsqqEtrbWwSfghXuVd0rszIxy29xclEQ431ei/nEvE3NNlrrIuGo61i+fiEBaHJLJFIpdl6/AKm5BC3wRW2q4jcjQOKCjQ7vj8bO9BD0EygNgvra+1qc7Z80K+OTMwD3cqr3zMTnnqMLnyg8nBPM/ashX3UwxGcWKypS4e/ABUrqsquK5sS3b4Zivwc0FvY81bOfnzyROYhdVXsOeB4l2lShdvlhT44/Hx/fTC4hSp29LccbNN6R+C+5UfOyXk8E1XGJRSf17DbuV3sYoH8JPqq9LjA/BDT3wEYqsakvPOgsj0YT0meyauKa+ISA8YAAa9TE/xwdeD7Qk74GC3DcBPkICRHKovp/kwtmUBI/v+0GgfeIc4pY1+f9n99R5CsE6ImGJ+S4+rcVNnc6QLOy8PgJWUtQy/tjfqXuD4ZVZhZMDYBOBFtbxcXVdwGOC2cP//RHXO/BsJTktOuQlgxyfSPbxMIRaH6isO10P8H+w0KUQPSmf8i7HzFEWNG1mlRKCbfHm8rlzueNj2EzEMQ4H6bQSlVTqYuLYjRUpScEJNI/9f+GWQeEomwovpRlT/nFGozoe5biLCzNfNyGYERiP4Fxy8gktytS1pQA6MNzetx8VYZX6oo3Z6Shc29mBTOuwJ5FiyRR7TNTtjSA3Yj+6n6QCRPhpPLlPPuqusTdL0PcQWC2tzJWJvMJj9OvG+1gQFaNoXJbz21w6EONWYp9eQaJQuzwhRwV/5MHjCsgnI="};
+    /* 自用机场（单独加锁，解锁方式与私密聚合相同） */
+    var VAULT_BLOB_AIRPORT = {"salt":"z+8Il1CVgfTcRsrmMZHaKg==","iv":"/qQ9tlWHH8sxUkZb","ct":"VVi22+ZXaXYxjhO/w5ezUQ5NyOa9rna3Kx/1x8MzzAMmWBX1xI+rjuEhfUlD1gFXQpkE7xgg7ezzjnWPinb56QSTW+Z/4r46D6VJ4cAQR55vJtDCAAl7KCgP7eFhLx9c8l1b4ThJWVJbMsAKcdxsJVFJmXYSjod6LVokWU1XO1JC"};
+    var vaultCurrent = { blob: VAULT_BLOB, title: '私密聚合', icon: '🔒' };
     var vaultOverlay = document.getElementById('vaultOverlay');
     var vaultPwd = document.getElementById('vaultPwd');
     var vaultGo = document.getElementById('vaultGo');
@@ -1495,7 +1500,12 @@
         return arr;
     }
 
-    function openVault() {
+    function openVault(kind) {
+        vaultCurrent = kind === 'airport'
+            ? { blob: VAULT_BLOB_AIRPORT, title: '自用机场', icon: '✈️' }
+            : { blob: VAULT_BLOB, title: '私密聚合', icon: '🔒' };
+        document.getElementById('vaultTitle').textContent = vaultCurrent.title;
+        document.getElementById('vaultLockIcon').textContent = vaultCurrent.icon;
         vaultOverlay.hidden = false;
         vaultGate.hidden = false;
         vaultListEl.hidden = true;
@@ -1514,10 +1524,10 @@
             var enc = new TextEncoder();
             var baseKey = await crypto.subtle.importKey('raw', enc.encode(pwd), 'PBKDF2', false, ['deriveKey']);
             var key = await crypto.subtle.deriveKey(
-                { name: 'PBKDF2', salt: b64ToBytes(VAULT_BLOB.salt), iterations: 100000, hash: 'SHA-256' },
+                { name: 'PBKDF2', salt: b64ToBytes(vaultCurrent.blob.salt), iterations: 100000, hash: 'SHA-256' },
                 baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
             var plain = await crypto.subtle.decrypt(
-                { name: 'AES-GCM', iv: b64ToBytes(VAULT_BLOB.iv) }, key, b64ToBytes(VAULT_BLOB.ct));
+                { name: 'AES-GCM', iv: b64ToBytes(vaultCurrent.blob.iv) }, key, b64ToBytes(vaultCurrent.blob.ct));
             var sites = JSON.parse(new TextDecoder().decode(plain));
             renderVault(sites);
         } catch (err) {
@@ -1937,6 +1947,18 @@
             
             if (data.sites && data.sites.length > 0) {
                 SITES = data.sites;
+                /* 加锁卡本地保底：后台数据没有时补上，避免被覆盖消失 */
+                SITES.forEach(function(s) {
+                    if (s.url === '#vault' && !s.vault) s.vault = true;
+                    if (s.url === '#vault-airport' && !s.vault) s.vault = 'airport';
+                });
+                if (!SITES.some(function(s) { return s.url === '#vault-airport' || s.name === '自用机场'; })) {
+                    var airportCard = { name: '自用机场', desc: '需密码解锁 · 公益源整合', icon: '✈️', cat: '私密', url: '#vault-airport',
+                        g: ['#0284c7', '#0ea5e9', '#38bdf8'], glow: '14,165,233', feat: true, vault: 'airport' };
+                    var vaultIdx = SITES.findIndex(function(s) { return s.url === '#vault'; });
+                    if (vaultIdx >= 0) SITES.splice(vaultIdx + 1, 0, airportCard);
+                    else SITES.unshift(airportCard);
+                }
             }
             if (data.config) {
                 CONFIG = Object.assign({}, CONFIG, data.config);
