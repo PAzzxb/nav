@@ -200,17 +200,28 @@
 
         /* ===== 顶栏 ===== */
         .site-header {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: .625rem;
-            margin-bottom: 0.75rem;
-            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 0.65rem;
+            padding: .15rem 3.2rem;
+            min-height: 2.7rem;
+            box-sizing: border-box;
+        }
+        .brand-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .65rem;
+            min-width: 0;
+            max-width: 100%;
         }
         /* ===== 品牌徽标：轨道 + 随机猫头像（加载失败回退当日 emoji） ===== */
         .brand-badge {
             position: relative;
-            width: 2.3rem;
-            height: 2.3rem;
+            width: 2.65rem;
+            height: 2.65rem;
             flex-shrink: 0;
         }
         .brand-core {
@@ -266,19 +277,19 @@
             border-radius: 50%;
             background: #38bdf8;
             box-shadow: 0 0 6px #38bdf8;
-            transform-origin: 2.5px calc(1.15rem - .5px);
+            transform-origin: 2.5px calc(1.325rem - .5px);
             animation: satOrbit 5s linear infinite;
         }
         @keyframes satOrbit { to { transform: rotate(1turn); } }
         .brand-id {
-            flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
+            align-items: center;
             min-width: 0;
         }
         .brand-name {
-            font-size: 1.08rem;
+            font-size: clamp(1.15rem, 5vw, 1.45rem);
             font-weight: 800;
             letter-spacing: .02em;
             white-space: nowrap;
@@ -310,10 +321,13 @@
             93% { opacity: 1; }
         }
         .social {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
             display: flex;
             align-items: center;
-            gap: .75rem;
-            flex-wrap: wrap;
+            gap: .7rem;
         }
         .social a {
             color: var(--muted-fg);
@@ -1164,13 +1178,15 @@
 
         <!-- ===== 顶栏 ===== -->
         <header class="site-header">
-            <div class="brand-badge" aria-hidden="true">
-                <span class="brand-ring"></span>
-                <span class="brand-core"><span class="brand-ufo">🧭</span><img class="brand-cat" alt="" referrerpolicy="no-referrer"></span>
-                <i class="brand-sat"></i>
-            </div>
-            <div class="brand-id">
-                <span class="brand-name">溜溜工具站</span>
+            <div class="brand-main">
+                <div class="brand-badge" aria-hidden="true">
+                    <span class="brand-ring"></span>
+                    <span class="brand-core"><span class="brand-ufo">🧭</span><img class="brand-cat" alt="" referrerpolicy="no-referrer"></span>
+                    <i class="brand-sat"></i>
+                </div>
+                <div class="brand-id">
+                    <span class="brand-name">溜溜工具站</span>
+                </div>
             </div>
             <nav class="social">
                 <a href="https://t.me/My_Zygx" target="_blank" rel="noopener" title="Telegram @My_Zygx" aria-label="Telegram @My_Zygx">
@@ -1673,7 +1689,7 @@
     setInterval(tick, 1000);
 
     /* ===== 每日一言 · 轮播 ===== */
-    var QUOTES = [
+    var QUOTE_POOL = [
         '保持好奇，保持热爱 ✨',
         '慢慢来，比较快 🐢',
         '遇事不决，可问春风 🍃',
@@ -1681,10 +1697,93 @@
         '心之所向，素履以往 🌙',
         '别慌，月亮也在大海某处迷茫 🌊',
         '网络一线牵，珍惜这段缘 📡',
-        '种一棵树最好的时间，是现在 🌱'
+        '种一棵树最好的时间，是现在 🌱',
+        '好片不怕晚，今晚慢慢看 🎬',
+        '延迟低一点，快乐多一点 ⚡',
+        '节点选得好，上网没烦恼 🚀',
+        '收藏夹里，总有一部等你 📺',
+        '信号满格，心情满格 📶',
+        '世界那么大，先连上再说 🌍',
+        '卡顿退散，流畅常驻 ✨',
+        '夜深了，适合追一集 🌌',
+        '工具顺手，干活不愁 🧰',
+        '代理一开，天下我有 🛸',
+        '新的一天，新的片单 🎞️',
+        '把日子过成喜欢的样子 🌸',
+        '网速与快乐，总要占一样 🎮',
+        '山海皆可达，信号先到达 🏔️',
+        '别让缓冲，耽误好故事 🍿',
+        '今日宜：看片、听歌、摸鱼 🐟',
+        '线路千万条，稳定第一条 🔌',
+        '心有猛虎，细嗅蔷薇 🌹',
+        '星辰大海，触手可及 ✨',
+        '快乐源泉，正在加载 💫',
+        '风起时，扬帆起航 ⛵',
+        '一键直达，少走弯路 🧭',
+        '好剧配好夜，绝配 🌃',
+        '保持热爱，奔赴山海 ⛰️',
+        '延迟 300，也挡不住热爱 💪',
+        '收藏的站，一个都不能少 🔖',
+        '今日份快乐，已送达 🎁',
+        '慢慢看，故事还长 📖',
+        '连上世界，也连上快乐 🌐',
+        '小小导航，大大世界 🗺️',
+        '刷剧一时爽，一直刷一直爽 😎',
+        '音乐一响，烦恼退场 🎵',
+        '节点在手，天下我有 🛰️',
+        '好风凭借力，送我上青云 ☁️',
+        '今晚的月色，适合看片 🌕',
+        '工具箱里，藏着整个世界 🧰',
+        '不慌不忙，稳稳当当 🍵',
+        '信号穿越山海，来见你 📡',
+        '新片上架，先睹为快 🆕',
+        '把烦恼调成静音 🔇',
+        '快乐不打烊，导航常开张 🏮',
+        '一站直达，省时省心 ⏰',
+        '星光不负赶路人 ✨',
+        '网线那头，是诗和远方 🌈',
+        '今天也要元气满满 ☀️',
+        '好东西，要慢慢品 🍷',
+        '冲浪的快乐，你懂的 🏄‍♂️',
+        '片单已备好，就差你了 🎥',
+        '稳定连接，稳定快乐 🔗',
+        '世界再大，一个入口就够 🚪',
+        '夜猫子的快乐时光 🦉',
+        '把每一天，过成首映日 🎬',
+        '信号好，心情就好 😊',
+        '探索未知，保持兴奋 🔭',
+        '好站常来，快乐常在 🏠',
+        '延迟退退退，流畅进进进 🚀',
+        '一杯茶，一部剧，一晚上 🍵',
+        '收藏夹，是快乐的仓库 📦',
+        '连通世界，连接热爱 💖',
+        '今日推荐：放松一下 🛋️',
+        '小站不大，快乐装下 🎪',
+        '风浪越大，信号越稳 🌊',
+        '看世界，也看自己 👀',
+        '溜溜一下，快乐到家 🏡'
     ];
+    // 每日一组：以本地日期为种子确定性洗牌取 8 句，同日刷新不变、次日自动换组
+    function dailyQuotes() {
+        var n = new Date();
+        var seed = n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate();
+        var rand = function() {
+            seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+            var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+        var pool = QUOTE_POOL.slice();
+        for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(rand() * (i + 1));
+            var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        return pool.slice(0, 8);
+    }
+    var QUOTES = dailyQuotes();
     var tickerLine = document.getElementById('tickerLine');
     var quoteIdx = 0;
+    if (tickerLine && QUOTES.length) tickerLine.textContent = QUOTES[0];
     setInterval(function() {
         quoteIdx = (quoteIdx + 1) % QUOTES.length;
         tickerLine.classList.add('is-out');
@@ -1699,21 +1798,21 @@
 
     /* ===== 音乐播放器（列表 + 设置） ===== */
     var DEFAULT_TRACKS = [
-        { name: 'Miss You', sub: 'PIKASONIC · Kawaii Bass', url: 'music/miss_you.mp3' },
-        { name: 'New Start!', sub: 'PIKASONIC · Future Bass', url: 'music/new_start.mp3' },
-        { name: 'Dance', sub: 'Infraction · Future Pop', url: 'music/dance.mp3' },
-        { name: 'Lost in a Dream', sub: 'Eternity Arcade · Retro Pop', url: 'music/lost_dream.mp3' },
-        { name: 'Lofi Hip Hop (Upbeat)', sub: 'raspberrymusic · Lofi', url: 'music/lofi_upbeat.mp3' },
-        { name: 'Retrowave', sub: 'raspberrymusic · Synthwave', url: 'music/retrowave.mp3' },
-        { name: 'I Am a Robot', sub: 'Alexi Action · Dark Synthwave', url: 'music/robot.mp3' },
-        { name: 'current', sub: 'WhiteWhyne · Phonk', url: 'music/current.mp3' },
-        { name: 'Perspective', sub: 'Sappheiros · Lofi Hip Hop', url: 'music/perspective.mp3' },
-        { name: 'COLD LOVE', sub: 'Tim Derry · Electropop', url: 'music/cold_love.mp3' },
-        { name: 'DJ 劲爆开场', sub: 'DJ · 40s 高能短版', url: 'music/dj_burst.mp3' },
-        { name: 'DJ 串烧一', sub: 'DJ · 超嗨节奏', url: 'music/dj_mix_1.mp3' },
-        { name: 'DJ 串烧二', sub: 'DJ · 劲爆舞曲', url: 'music/dj_mix_2.mp3' },
-        { name: 'Snow Storm', sub: 'Antti Luode · Ambient Snow', url: 'music/snowstorm.mp3' },
-        { name: 'SnowFall', sub: 'Wikimedia Commons · Ogg', url: 'music/snowfall.ogg' },
+        { name: 'Miss You', sub: 'PIKASONIC · Kawaii Bass', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/miss_you.mp3' },
+        { name: 'New Start!', sub: 'PIKASONIC · Future Bass', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/new_start.mp3' },
+        { name: 'Dance', sub: 'Infraction · Future Pop', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/dance.mp3' },
+        { name: 'Lost in a Dream', sub: 'Eternity Arcade · Retro Pop', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/lost_dream.mp3' },
+        { name: 'Lofi Hip Hop (Upbeat)', sub: 'raspberrymusic · Lofi', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/lofi_upbeat.mp3' },
+        { name: 'Retrowave', sub: 'raspberrymusic · Synthwave', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/retrowave.mp3' },
+        { name: 'I Am a Robot', sub: 'Alexi Action · Dark Synthwave', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/robot.mp3' },
+        { name: 'current', sub: 'WhiteWhyne · Phonk', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/current.mp3' },
+        { name: 'Perspective', sub: 'Sappheiros · Lofi Hip Hop', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/perspective.mp3' },
+        { name: 'COLD LOVE', sub: 'Tim Derry · Electropop', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/cold_love.mp3' },
+        { name: 'DJ 劲爆开场', sub: 'DJ · 40s 高能短版', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/dj_burst.mp3' },
+        { name: 'DJ 串烧一', sub: 'DJ · 超嗨节奏', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/dj_mix_1.mp3' },
+        { name: 'DJ 串烧二', sub: 'DJ · 劲爆舞曲', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/dj_mix_2.mp3' },
+        { name: 'Snow Storm', sub: 'Antti Luode · Ambient Snow', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/snowstorm.mp3' },
+        { name: 'SnowFall', sub: 'Wikimedia Commons · Ogg', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/snowfall.ogg' },
         { name: 'Carefree', sub: 'Kevin MacLeod · Ukulele', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3' },
         { name: 'Sneaky Snitch', sub: 'Kevin MacLeod · Jazz', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3' },
         { name: 'Monkeys Spinning Monkeys', sub: 'Kevin MacLeod · Comedy', url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3' },
