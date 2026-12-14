@@ -1798,6 +1798,15 @@
 
     /* ===== 音乐播放器（列表 + 设置） ===== */
     var DEFAULT_TRACKS = [
+        { name: '月亮代表我的心', sub: '邓丽君 · 经典老歌', gd: '228755' },
+        { name: '海阔天空', sub: 'Beyond · 经典老歌', gd: '347230' },
+        { name: '甜蜜蜜', sub: '邓丽君 · 经典老歌', gd: '204666' },
+        { name: '光辉岁月', sub: 'Beyond · 经典老歌', gd: '346576' },
+        { name: '朋友', sub: '周华健 · 经典老歌', gd: '187134' },
+        { name: '吻别', sub: '张学友 · 经典老歌', gd: '190449' },
+        { name: '童年', sub: '罗大佑 · 经典老歌', gd: '109530' },
+        { name: '小城故事', sub: '邓丽君 · 经典老歌', gd: '229779' },
+        { name: '真心英雄', sub: '成龙/周华健/李宗盛 · 经典老歌', gd: '27901965' },
         { name: 'Miss You', sub: 'PIKASONIC · Kawaii Bass', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/miss_you.mp3' },
         { name: 'New Start!', sub: 'PIKASONIC · Future Bass', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/new_start.mp3' },
         { name: 'Dance', sub: 'Infraction · Future Pop', url: 'https://cdn.jsdelivr.net/gh/PAzzxb/nav@main/music/dance.mp3' },
@@ -1923,6 +1932,20 @@
         mpEq.classList.toggle('paused', !playing);
     }
 
+    var playSeq = 0;
+    var gdCache = {};
+    function resolveTrack(t) {
+        if (t.url) return Promise.resolve(t.url);
+        if (!t.gd) return Promise.reject(new Error('no url'));
+        if (gdCache[t.gd]) return Promise.resolve(gdCache[t.gd]);
+        return fetch('https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + t.gd + '&br=320')
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (!d || !d.url) throw new Error('resolve failed');
+                gdCache[t.gd] = d.url;
+                return d.url;
+            });
+    }
     function playIdx(i, force) {
         var list = allTracks();
         if (!list.length) { renderNow(null); return; }
@@ -1930,10 +1953,18 @@
         if (i < 0) i = list.length - 1;
         trackIdx = i;
         lsSet('wo_music_idx', String(i));
-        audio.src = list[i].url;
         renderNow(list[i]);
         renderList();
-        if (force !== false) { audio.play().catch(function() {}); }
+        var seq = ++playSeq;
+        resolveTrack(list[i]).then(function(url) {
+            if (seq !== playSeq) return;
+            audio.src = url;
+            if (force !== false) { audio.play().catch(function() {}); }
+            syncUI();
+        }).catch(function() {
+            if (seq !== playSeq) return;
+            renderNow(list[i], '加载失败，试试其他曲目');
+        });
         syncUI();
     }
 
@@ -2051,21 +2082,28 @@
     /* 初始化：恢复上次曲目并尝试自动播放（被拦截则等首次交互） */
     (function() {
         var list = allTracks();
-        /* 每天自动轮换一首（与品牌头像/名字同一套日期算法；用户自添加的曲目也参与） */
+        /* 首页首播中文经典老歌：前 9 首按日期轮换，当天锁定一首，第二天换下一首 */
+        var CN_FIRST_COUNT = 9;
         var _now = new Date();
         var _dayOfYear = Math.floor((_now - new Date(_now.getFullYear(), 0, 0)) / 86400000);
-        trackIdx = list.length ? (_dayOfYear % list.length) : 0;
+        trackIdx = _dayOfYear % CN_FIRST_COUNT;
+        lsSet('wo_music_ver', 'cn-daily-1');
+        lsSet('wo_music_idx', String(trackIdx));
         renderMode();
         renderList();
-        if (list.length) {
-            audio.src = list[trackIdx].url;
-            renderNow(list[trackIdx]);
-        }
         syncUI();
-        audio.play().then(syncUI).catch(function() {
+        var seq = ++playSeq;
+        var startPlay = function() {
+            return resolveTrack(list[trackIdx]).then(function(url) {
+                if (seq !== playSeq) return;
+                if (!audio.src) { audio.src = url; renderNow(list[trackIdx]); }
+                return audio.play().then(syncUI);
+            });
+        };
+        startPlay().catch(function() {
             var events = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
             var once = function() {
-                audio.play().then(syncUI).catch(function(e) { console.warn('音频播放失败：', e); });
+                startPlay().catch(function(e) { console.warn('音频播放失败：', e); });
                 events.forEach(function(ev) { document.removeEventListener(ev, once); });
             };
             events.forEach(function(ev) {
